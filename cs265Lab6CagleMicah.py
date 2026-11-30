@@ -153,11 +153,56 @@ def readStudentTranscript(filename):
     transcript = []
     for line in inputFile:
         transcript.append(line)
+    inputFile.close()
 
     return transcript
 
 
+"""-----------------------------------------Break Line For Lab 7 Functions------------------------------------------------"""
+
+
 # readGenEdMapping(filename)
+def readGenEdMapping(filename):
+    """
+    This function will read the file containing the Gen Ed mappings and sort the data it into a useable format
+    
+    Parameter:
+    filename: the path to the Gen Ed .csv file
+    
+    Returns:
+    a dict: keys: Ged Ed categories, values: courses in corresponding category
+    """
+
+    inputFile = open(filename, "r")
+    # loop through each line and save value
+    coursesAndCategories = []
+    for line in inputFile:
+        coursesAndCategories.append(line)
+    inputFile.close()
+
+
+    #sort into useable format
+    useableDict = {}
+    for course in coursesAndCategories:
+        splitCourses = course.split("\t")
+        if splitCourses[0] != "Prefix": # Skips the first line
+            if "/" in splitCourses[1]: # Checks if the course number has a / in it. (ie. 202/211)
+                courseNumbers = splitCourses[1].split("/")
+                for number in courseNumbers:
+                    useableDict.setdefault(splitCourses[3], []).append(f"{splitCourses[0].strip().upper()} {number.strip().upper()}")
+            elif "/" in splitCourses[0]: # Checks if the prefix has a / in it. (ie. ARTH/MUS)
+                coursePrefix = splitCourses[0].split("/")
+                for prefix in coursePrefix:
+                    useableDict.setdefault(splitCourses[3], []).append(f"{prefix.strip().upper()} {splitCourses[1].strip().upper()}")
+
+            else:
+                useableDict.setdefault(splitCourses[3], []).append(f"{splitCourses[0].strip().upper()} {splitCourses[1].strip().upper()}")
+        else:
+            continue
+
+    return useableDict
+
+
 
 # writeGenEdBins(studentID, courseBins)
 
@@ -220,8 +265,11 @@ def main(genEdCategories, transcript):
     #print the function for testing
     # Advisor will have to copy and paste the filepath rather than just the filename due to my own limitations
     # vvvvv will be updated in final to take an input
-    parseThis = readStudentTranscript("C:/Users/Player1/Downloads/940555555.csv")
-    print(parseCourseRecord(parseThis))
+    # parseThis = readStudentTranscript("C:/Users/Player1/Downloads/940555555.csv")
+    # print(parseCourseRecord(parseThis))
+
+    #Test for reading Ged Ed Mapping
+    print(readGenEdMapping("C:/Users/Player1/Downloads/TabGenEdMapping.tsv"))
 
 
 

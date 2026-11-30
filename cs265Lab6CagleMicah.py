@@ -18,20 +18,28 @@ transcript = ( "    MTH-111, Pre-calculus, 4, COMPLETED    ",
 """---------------------------------------------Functions Below vvvvvv----------------------------------------------------"""
 
 
-def parseCourseRecord(courseString):
+def parseCourseRecord(listOfCourses):
     """ 
     This function will format a single course string into a structured dict. 
     
     Parameter:
-    courseString (str): A string of unorganized course information
+    listOfCourses (list): A list of strings of unorganized course information
     
     Returns:
-    a dict: keys of "code", "name", "credits", and "status" and values are the corresponding information from the parameters.
+    parsedList: a list of dicts: keys of "code", "name", "credits", and "status" and values are the corresponding information from the parameters.
     """
-    courseString = courseString.strip()
-    courseList = courseString.split(",")
-    courseDict = {"code": courseList[0].strip().upper(), "name": courseList[1].strip(), "credits": int(courseList[2].strip()), "status": courseList[3].strip().upper()}
-    return courseDict
+    parsedList = []
+    for course in listOfCourses:
+        courseList = course.split(",")
+        if courseList[4] in  ("1", "2", "3", "4"):
+            codeAndName = courseList[2].split("-")
+            courseDict1 = {"code": codeAndName[0].strip().upper(), "name": codeAndName[1].strip(), "credits": int(courseList[4].strip()), "status": courseList[6].strip().upper()}
+        else:
+            continue
+        parsedList.append(courseDict1)
+
+
+    return parsedList
     
     
 """---------------------------------------------Break Line For Clarity----------------------------------------------------"""    
@@ -126,8 +134,34 @@ def binStudentCourses(transcript, genEdMap): #
     return binnedDict
         
         
-        
+"""-----------------------------------------Break Line For Lab 7 Functions------------------------------------------------"""
+
+
+# readStudentTranscript(filename)
+def readStudentTranscript(filename):
+    """
+    This function will read the student transript and put each line as a string in a list
     
+    Parameter:
+    filename: the name of the .csv file containing the student's transcript
+    
+    Returns:
+    transcript (list): a list of strings
+    """
+    inputFile = open(filename, "r")
+    # loop through each line and save into transcript
+    transcript = []
+    for line in inputFile:
+        transcript.append(line)
+
+    return transcript
+
+
+# readGenEdMapping(filename)
+
+# writeGenEdBins(studentID, courseBins)
+
+# edit main to call these funcitons
 
 
 """---------------------------------------------Break Line For Clarity----------------------------------------------------"""
@@ -184,7 +218,11 @@ def main(genEdCategories, transcript):
     
     
     #print the function for testing
-    print(binStudentCourses(transcript, genEdCategories))
+    # Advisor will have to copy and paste the filepath rather than just the filename due to my own limitations
+    # vvvvv will be updated in final to take an input
+    parseThis = readStudentTranscript("C:/Users/Player1/Downloads/940555555.csv")
+    print(parseCourseRecord(parseThis))
+
 
 
 main(genEdCategories, transcript)

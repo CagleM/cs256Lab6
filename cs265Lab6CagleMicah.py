@@ -1,17 +1,17 @@
 # Sample dict of the gen ed categories and corresponding courses
-genEdCategories = {"Creativity and Innovation" : ["ART-133", "ART-291", "ENG-105", "GSWS-210", "MUS-330"],
-                   "Communication and Expression": ["ARTH-204", "ARTH-205", "BA-450", "BI-130", "MUS-311"],
-                   "Equity, Diversity, and Inclusion": ["ART-450", "ENG-214", "ES-220", "GSWS-312","MUS-205"],
-                   "Inquiry and Analysis": ["GSWS-300", "ES-200", "ENG-280", "BI-101", "COMM-482"],
-                   "Numerical Literacy": ["CS-200", "MTH-111", "CS-346", "STAT-243z"],
-                   "Purposeful Learning": ["WR-121Z","WR-122Z", "WR-123"],
-                   "Uncategorized": []}
+# genEdCategories = {"Creativity and Innovation" : ["ART-133", "ART-291", "ENG-105", "GSWS-210", "MUS-330"],
+#                    "Communication and Expression": ["ARTH-204", "ARTH-205", "BA-450", "BI-130", "MUS-311"],
+#                    "Equity, Diversity, and Inclusion": ["ART-450", "ENG-214", "ES-220", "GSWS-312","MUS-205"],
+#                    "Inquiry and Analysis": ["GSWS-300", "ES-200", "ENG-280", "BI-101", "COMM-482"],
+#                    "Numerical Literacy": ["CS-200", "MTH-111", "CS-346", "STAT-243z"],
+#                    "Purposeful Learning": ["WR-121Z","WR-122Z", "WR-123"],
+#                    "Uncategorized": []}
 
-# Sample transcript of unorganized courses
-transcript = ( "    MTH-111, Pre-calculus, 4, COMPLETED    ",
-    "  WR-121z, Composition I, 3, Completed   ",
-    "  WR-122z,  Composition II, 3, incomplete   ",
-    "     GSWS-210, Violence Prevention, 4, completed")
+# # Sample transcript of unorganized courses
+# transcript = ( "    MTH-111, Pre-calculus, 4, COMPLETED    ",
+#     "  WR-121z, Composition I, 3, Completed   ",
+#     "  WR-122z,  Composition II, 3, incomplete   ",
+#     "     GSWS-210, Violence Prevention, 4, completed")
 
 
 """---------------------------------------------^^^ Samples above ^^^^----------------------------------------------------"""
@@ -31,13 +31,13 @@ def parseCourseRecord(listOfCourses):
     parsedList = []
     for course in listOfCourses:
         courseList = course.split(",")
-        if courseList[4] in  ("1", "2", "3", "4"):
-            codeAndName = courseList[2].split("-")
-            courseDict1 = {"code": codeAndName[0].strip().upper(), "name": codeAndName[1].strip(), "credits": int(courseList[4].strip()), "status": courseList[6].strip().upper()}
-        else:
-            continue
-        parsedList.append(courseDict1)
-
+        if len(courseList) > 3:
+            if courseList[4] in  ("1", "2", "3", "4"):
+                codeAndName = courseList[2].split("-")
+                courseDict1 = {"code": codeAndName[0].strip().upper(), "name": codeAndName[1].strip(), "credits": int(courseList[4].strip()), "status": courseList[6].strip().upper()}
+            else:
+                continue
+            parsedList.append(courseDict1)
 
     return parsedList
     
@@ -113,23 +113,15 @@ def binStudentCourses(transcript, genEdMap): #
     A dict where keys: Ged Ed categories, values: lists are ("course code (str)", "credits (int)")
     """
     #Initialize dict
-    binnedDict = {"Creativity and Innovation" : [],
-                   "Communication and Expression": [],
-                   "Equity, Diversity, and Inclusion": [],
-                   "Inquiry and Analysis": [],
-                   "Numerical Literacy": [],
-                   "Purposeful Learning": [],
-                   "Uncategorized": []}
+    binnedDict = {}
     #Initialize Parsed Courses List
-    parsedCourse = []
-    #Loop through each course, parse and put in designated bin
-    for string in transcript:
-        parsedCourse.append(parseCourseRecord(string))
-    for course in parsedCourse:
+    for course in transcript:
         if course["status"] == "COMPLETED":
             category = getGenEdCategory(course["code"], genEdMap)
+            if category == None:
+                category = "Uncategorized (N/A)"
             courseCodeAndCredits = (course["code"], course["credits"])
-            binnedDict[category].append(courseCodeAndCredits)
+            binnedDict.setdefault(category, set()).add(courseCodeAndCredits)
             
     return binnedDict
         
@@ -203,17 +195,74 @@ def readGenEdMapping(filename):
     return useableDict
 
 
+"""---------------------------------------------Break Line For Clarity----------------------------------------------------"""
 
 # writeGenEdBins(studentID, courseBins)
+def writeGenEdBins(studentID, courseBins):
+    """
+    This function will write the binned data to a file named with the student's ID number
+    
+    Parameters:
+    studentID (str): the student's id number
+    courseBins (dict): keys (str): categories, values (list of str): courses taken corresponding to the category
+    
+    Returns:
+    None
+    """
+    #Create a new file
+    with open(f"{studentID}GenEdMappings.txt", "w", encoding="utf-8") as file: 
+        for category in courseBins:
+            sortedCourses = sorted(courseBins[category])
 
-# edit main to call these funcitons
+            if category == "Creativity & Innovation (CI)":
+                
+                file.write(f"Creativity & Innovation (CI):\n")
+                file.write(f"\tCourse: \tCredits:\n")
+                for course in sortedCourses:
+                    file.write(f"\t{course[0]}: \t{course[1]}\n")
+
+            if category == "Communication & Expression (CE)":
+                file.write(f"\n\nCommunication & Expression (CE):\n")
+                file.write(f"\tCourse: \tCredits:\n")
+                for course in sortedCourses:
+                    file.write(f"\t{course[0]}: \t{course[1]}\n")
+
+            if category == "Numerical Literacy (NL)":
+                file.write(f"\n\nNumerical Literacy (NL):\n")
+                file.write(f"\tCourse: \tCredits:\n")
+                for course in sortedCourses:
+                    file.write(f"\t{course[0]}: \t{course[1]}\n")
+
+            if category == "Purposeful Learning (PL)":
+                file.write(f"\n\nPurposeful Learning (PL):\n")
+                file.write(f"\tCourse: \tCredits:\n")
+                for course in sortedCourses:
+                    file.write(f"\t{course[0]}: \t{course[1]}\n")
+
+            if category == "Inquiry & Analysis (IA)":
+                file.write(f"\n\nInquiry & Analysis (IA):\n")
+                file.write(f"\tCourse: \tCredits:\n")
+                for course in sortedCourses:
+                    file.write(f"\t{course[0]}: \t{course[1]}\n")
+
+            if category == "Equity, Diversity, and Inclusion (EDI)":
+                file.write(f"\n\nEquity, Diversity, and Inclusion (EDI):\n")
+                file.write(f"\tCourse: \tCredits:\n")
+                for course in sortedCourses:
+                    file.write(f"\t{course[0]}: \t{course[1]}\n")
+
+        uncategorizedCoursesSorted = sorted(courseBins["Uncategorized (N/A)"])
+        file.write(f"\n\nUncategorized (N/A):\n")
+        file.write(f"\tCourse: \tCredits:\n")
+        for course in uncategorizedCoursesSorted:
+            file.write(f"\t{course[0]}: \t{course[1]}\n")
 
 
 """---------------------------------------------Break Line For Clarity----------------------------------------------------"""
 
 
     
-def main(genEdCategories, transcript):
+def main():
     """ 
     Runs tests at the moment.
     
@@ -269,8 +318,30 @@ def main(genEdCategories, transcript):
     # print(parseCourseRecord(parseThis))
 
     #Test for reading Ged Ed Mapping
-    print(readGenEdMapping("C:/Users/Player1/Downloads/TabGenEdMapping.tsv"))
+    #print(readGenEdMapping("C:/Users/Player1/Downloads/TabGenEdMapping.tsv"))
 
 
 
-main(genEdCategories, transcript)
+
+
+    """This would be the final main()... minus the hardcoded filepaths. I just don't know how to find the file from just the name. """
+
+    # read the gen ed file
+    genEdCategories = readGenEdMapping("C:/Users/Player1/Downloads/TabGenEdMapping.tsv")
+    #                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ hardcoded
+    # read the student transcript
+    transcript = readStudentTranscript("C:/Users/Player1/Downloads/940555555.csv")
+    #                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ hardcoded
+    # parse the transcript
+    parsedCourse = parseCourseRecord(transcript)
+
+    # bin courses
+    binnedCourses = binStudentCourses(parsedCourse, genEdCategories)
+    
+    writeGenEdBins("940555555", binnedCourses)
+    #              ^^^^^^^^^ hardcoded
+
+
+
+
+main()

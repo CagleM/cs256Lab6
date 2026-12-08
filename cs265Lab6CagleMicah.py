@@ -67,7 +67,7 @@ def getGenEdCategory(courseCode, genEdMapping):
 """---------------------------------------------Break Line For Clarity----------------------------------------------------"""
 
 
-def auditCredits(studentBins):
+def auditCredits(genEdMappings):
     """
     This function will calculate total completed credits per Gen Ed category using the studentBins. 
     
@@ -78,23 +78,19 @@ def auditCredits(studentBins):
     A dict with keys as Gen Ed category names and values as the total completed credits for each category.
     """
     # Initialize dict to hold total completed credits per category
-    completedCredits = {"Creativity and Innovation" : 0,
-                   "Communication and Expression": 0,
-                   "Equity, Diversity, and Inclusion": 0,
-                   "Inquiry and Analysis": 0,
-                   "Numerical Literacy": 0,
-                   "Purposeful Learning": 0,
+    completedCredits = {"Creativity & Innovation (CI)" : 0,
+                   "Communication & Expression (CE)": 0,
+                   "Numerical Literacy (NL)": 0,
+                   "Purposeful Learning (PL)": 0,
+                   "Inquiry & Analysis (IA)": 0,
+                   "Equity, Diversity, and Inclusion (EDI)": 0,
                    "Uncategorized": 0}
     # Loop through each category and calculate total completed credits
-    for category, courses in studentBins.items():
+    for category in genEdMappings:
         totalCredits = 0
-        for course in courses:
-            if course["status"] == "COMPLETED":
-                totalCredits += course["credits"]
-                completedCredits[category] = totalCredits
-            else:
-                completedCredits[category] = totalCredits
-                
+        for course in genEdMappings[category]:
+            totalCredits += course[1]
+            completedCredits[category] = totalCredits
     return completedCredits
 
 
@@ -162,7 +158,7 @@ def readGenEdMapping(filename):
     filename: the path to the Gen Ed .csv file
     
     Returns:
-    a dict: keys: Ged Ed categories, values: courses in corresponding category
+    a dict: keys: Ged Ed categories, values:(list) courses(str) in corresponding category
     """
 
     inputFile = open(filename, "r")
@@ -198,7 +194,7 @@ def readGenEdMapping(filename):
 """---------------------------------------------Break Line For Clarity----------------------------------------------------"""
 
 # writeGenEdBins(studentID, courseBins)
-def writeGenEdBins(studentID, courseBins):
+def writeGenEdBins(studentID, courseBins, auditedBins):
     """
     This function will write the binned data to a file named with the student's ID number
     
@@ -216,42 +212,42 @@ def writeGenEdBins(studentID, courseBins):
 
             if category == "Creativity & Innovation (CI)":
                 
-                file.write(f"Creativity & Innovation (CI):\n")
+                file.write(f"Creativity & Innovation (CI): {auditedBins['Creativity & Innovation (CI)']} total credits.\n")
                 file.write(f"\tCourse: \tCredits:\n")
                 for course in sortedCourses:
                     file.write(f"\t{course[0]}: \t{course[1]}\n")
 
             if category == "Communication & Expression (CE)":
-                file.write(f"\n\nCommunication & Expression (CE):\n")
+                file.write(f"\n\nCommunication & Expression (CE): {auditedBins['Communication & Expression (CE)']} total credits.\n")
                 file.write(f"\tCourse: \tCredits:\n")
                 for course in sortedCourses:
                     file.write(f"\t{course[0]}: \t{course[1]}\n")
 
             if category == "Numerical Literacy (NL)":
-                file.write(f"\n\nNumerical Literacy (NL):\n")
+                file.write(f"\n\nNumerical Literacy (NL): {auditedBins['Numerical Literacy (NL)']} total credits.\n")
                 file.write(f"\tCourse: \tCredits:\n")
                 for course in sortedCourses:
                     file.write(f"\t{course[0]}: \t{course[1]}\n")
 
             if category == "Purposeful Learning (PL)":
-                file.write(f"\n\nPurposeful Learning (PL):\n")
+                file.write(f"\n\nPurposeful Learning (PL): {auditedBins['Purposeful Learning (PL)']} total credits.\n")
                 file.write(f"\tCourse: \tCredits:\n")
                 for course in sortedCourses:
                     file.write(f"\t{course[0]}: \t{course[1]}\n")
 
             if category == "Inquiry & Analysis (IA)":
-                file.write(f"\n\nInquiry & Analysis (IA):\n")
+                file.write(f"\n\nInquiry & Analysis (IA): {auditedBins['Inquiry & Analysis (IA)']} total credits.\n")
                 file.write(f"\tCourse: \tCredits:\n")
                 for course in sortedCourses:
                     file.write(f"\t{course[0]}: \t{course[1]}\n")
 
             if category == "Equity, Diversity, and Inclusion (EDI)":
-                file.write(f"\n\nEquity, Diversity, and Inclusion (EDI):\n")
+                file.write(f"\n\nEquity, Diversity, and Inclusion (EDI): {auditedBins['Equity, Diversity, and Inclusion (EDI)']} total credits.\n")
                 file.write(f"\tCourse: \tCredits:\n")
                 for course in sortedCourses:
                     file.write(f"\t{course[0]}: \t{course[1]}\n")
 
-        uncategorizedCoursesSorted = sorted(courseBins["Uncategorized (N/A)"])
+        uncategorizedCoursesSorted = sorted(courseBins['Uncategorized (N/A)'])
         file.write(f"\n\nUncategorized (N/A):\n")
         file.write(f"\tCourse: \tCredits:\n")
         for course in uncategorizedCoursesSorted:
@@ -325,23 +321,34 @@ def main():
 
 
     """This would be the final main()... minus the hardcoded filepaths. I just don't know how to find the file from just the name. """
-
+    # Introduction to user
+    print("\nHello! Welcome to the Course Auditor program written by Micah Cagle.")
+    print("This program will help you with understanding which Gen Ed categories your student has completed.")
+    print("\nStep 1: Download necesssary files:")
+    print("\t***IMPORTANT***")
+    print("\tPlease download the current Gen Ed Mapping file as a '.tsv' file.")
+    print("\tThen download your student's transcript as a '.csv' file.")
+    print("\nStep 2: Place both files in the same folder as this program.")
+    genEdFileLocation = input("\nStep 3: Type in the name of the Gen Ed Mapping file (including the '.tsv' extension): ")
+    studentTranscriptFileLocation = input("Step 4: Type in the name of the student transcript file (including the '.csv' extension): ")
+    studentID = input("Step 5: Type in the student's ID number (no spaces): ")
     # read the gen ed file
-    genEdCategories = readGenEdMapping("C:/Users/Player1/Downloads/TabGenEdMapping.tsv")
-    #                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ hardcoded
+    genEdCategories = readGenEdMapping(genEdFileLocation)
+    
     # read the student transcript
-    transcript = readStudentTranscript("C:/Users/Player1/Downloads/940555555.csv")
-    #                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ hardcoded
+    transcript = readStudentTranscript(studentTranscriptFileLocation)
+
     # parse the transcript
     parsedCourse = parseCourseRecord(transcript)
 
     # bin courses
     binnedCourses = binStudentCourses(parsedCourse, genEdCategories)
+
+    # audit bins
+    auditedCredits = auditCredits(binnedCourses)
     
-    writeGenEdBins("940555555", binnedCourses)
-    #              ^^^^^^^^^ hardcoded
-
-
+    writeGenEdBins(studentID, binnedCourses, auditedCredits)
+    print(f"\n\nThe Gen Ed Mappings have been written to a file named '{studentID}GenEdMappings.txt' in the same folder as this program.")
 
 
 main()
